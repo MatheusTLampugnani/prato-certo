@@ -3,6 +3,8 @@ package com.example.pratocerto.network
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import org.json.JSONObject
+import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.io.IOException
@@ -10,7 +12,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitInstance {
     // 10.0.2.2 é o IP padrão que o Emulador Android usa para acessar o localhost do PC
-    var BASE_URL = "http://10.0.2.2:3000/"
+    var BASE_URL = "https://prato-certo-e399.onrender.com/"
 
     @Volatile
     private var activeHost: String? = null
@@ -20,6 +22,12 @@ object RetrofitInstance {
     private val fallbackInterceptor = Interceptor { chain ->
         val originalRequest = chain.request()
         val originalUrl = originalRequest.url()
+
+        // Só tenta hosts locais alternativos se a BASE_URL configurada for local
+        val configuredHost = HttpUrl.parse(BASE_URL)?.host()
+        if (configuredHost != "10.0.2.2" && configuredHost != "127.0.0.1") {
+            return@Interceptor chain.proceed(originalRequest)
+        }
 
         // Se já descobrimos um host funcional nesta sessão, usa ele direto
         val preferredHost = activeHost
@@ -32,7 +40,6 @@ object RetrofitInstance {
         val hostsToTry = if (preferredHost != null) {
             listOf(preferredHost) + fallbackHosts.filter { it != preferredHost }
         } else {
-            val configuredHost = HttpUrl.parse(BASE_URL)?.host() ?: "10.0.2.2"
             listOf(configuredHost) + fallbackHosts.filter { it != configuredHost }
         }
 
@@ -53,9 +60,9 @@ object RetrofitInstance {
     }
 
     private val client = OkHttpClient.Builder()
-        .connectTimeout(5, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
-        .writeTimeout(15, TimeUnit.SECONDS)
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
         .addInterceptor(fallbackInterceptor)
         .build()
 
@@ -66,5 +73,20 @@ object RetrofitInstance {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(ApiService::class.java)
+    }
+
+    fun extrairMensagemErro(e: Exception): String {
+        if (e is HttpException) {
+            try {
+                val body = e.response()?.errorBody()?.string()
+                if (!body.isNullOrBlank()) {
+                    val msg = JSONObject(body).optString("erro")
+                    if (msg.isNotBlank()) return msg
+                }
+            } catch (_: Exception) {
+            }
+            return "Erro no servidor (HTTP ${e.code()})."
+        }
+        return "Erro de conexão: ${e.message}"
     }
 }

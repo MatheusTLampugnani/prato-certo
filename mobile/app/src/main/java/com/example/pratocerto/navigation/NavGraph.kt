@@ -29,10 +29,12 @@ fun NavGraph() {
         NavFloating(
             selecao = tab,
             onHome     = {
-                navController.navigate(Rotas.HOME) {
-                    popUpTo(Rotas.HOME) { saveState = true }
-                    launchSingleTop = true
-                    restoreState = true
+                val voltou = navController.popBackStack(Rotas.HOME, inclusive = false)
+                if (!voltou) {
+                    navController.navigate(Rotas.HOME) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
             },
             onPesquisa = {

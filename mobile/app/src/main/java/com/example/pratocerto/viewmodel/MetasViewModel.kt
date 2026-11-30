@@ -66,7 +66,7 @@ class MetasViewModel : ViewModel() {
                     erro = resposta.erro ?: "Erro ao salvar meta."
                 }
             } catch (e: Exception) {
-                erro = "Erro de conexão: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             } finally {
                 carregando = false
             }

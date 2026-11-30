@@ -76,12 +76,13 @@ class CardapioViewModel : ViewModel() {
                 if (resposta.sucesso) carregarCardapio()
                 else erro = resposta.erro ?: "Erro ao criar cardápio."
             } catch (e: Exception) {
-                erro = "Erro: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             } finally {
                 carregando = false
             }
         }
     }
+
 
     fun criarNovaListaMercado(titulo: String) {
         viewModelScope.launch {
@@ -94,12 +95,13 @@ class CardapioViewModel : ViewModel() {
                 if (resposta.sucesso) carregarCardapio()
                 else erro = resposta.erro ?: "Erro ao criar lista."
             } catch (e: Exception) {
-                erro = "Erro: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             } finally {
                 carregando = false
             }
         }
     }
+
 
     fun gerarListaSugestao(onSucesso: () -> Unit = {}) {
         viewModelScope.launch {
@@ -113,12 +115,13 @@ class CardapioViewModel : ViewModel() {
                     erro = resposta.erro ?: "Erro ao gerar cardápio inteligente."
                 }
             } catch (e: Exception) {
-                erro = "Erro: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             } finally {
                 carregando = false
             }
         }
     }
+
 
     fun adicionarAlimentoNaLista(idLista: Int, alimentoId: Int, quantidadeGramas: Double, onSucesso: () -> Unit = {}) {
         viewModelScope.launch {
@@ -135,7 +138,7 @@ class CardapioViewModel : ViewModel() {
                     erro = resposta.erro ?: "Erro ao adicionar item."
                 }
             } catch (e: Exception) {
-                erro = "Erro: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             }
         }
     }
@@ -151,7 +154,7 @@ class CardapioViewModel : ViewModel() {
                     erro = resposta.erro ?: "Erro ao excluir lista."
                 }
             } catch (e: Exception) {
-                erro = "Erro: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             }
         }
     }
@@ -167,7 +170,7 @@ class CardapioViewModel : ViewModel() {
                     onErro(resposta.erro ?: "Não foi possível salvar a sugestão.")
                 }
             } catch (e: Exception) {
-                onErro("Erro de conexão: ${e.message}")
+                onErro(RetrofitInstance.extrairMensagemErro(e))
             }
         }
     }
@@ -184,12 +187,13 @@ class CardapioViewModel : ViewModel() {
                     erro = resposta.erro ?: "Erro ao limpar sugestão."
                 }
             } catch (e: Exception) {
-                erro = "Erro: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             } finally {
                 carregando = false
             }
         }
     }
+
 
     fun excluirItem(idItem: Int, onSucesso: () -> Unit = {}) {
         viewModelScope.launch {
@@ -202,7 +206,7 @@ class CardapioViewModel : ViewModel() {
                     erro = resposta.erro ?: "Erro ao excluir item."
                 }
             } catch (e: Exception) {
-                erro = "Erro: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             }
         }
     }

@@ -39,7 +39,7 @@ class AuthViewModel : ViewModel() {
                     erro = resposta.erro ?: "Erro ao fazer login."
                 }
             } catch (e: Exception) {
-                erro = "Erro de conexão: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             } finally {
                 carregando = false
             }
@@ -58,7 +58,7 @@ class AuthViewModel : ViewModel() {
                     erro = resposta.erro ?: "Erro ao criar conta."
                 }
             } catch (e: Exception) {
-                erro = "Erro de conexão: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             } finally {
                 carregando = false
             }

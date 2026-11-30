@@ -55,7 +55,7 @@ class OrcamentoViewModel : ViewModel() {
                     erro = resposta.erro ?: "Erro ao salvar orçamento."
                 }
             } catch (e: Exception) {
-                erro = "Erro de conexão: ${e.message}"
+                erro = RetrofitInstance.extrairMensagemErro(e)
             } finally {
                 carregando = false
             }
